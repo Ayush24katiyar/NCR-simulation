@@ -1,0 +1,21 @@
+{
+  "slug": "sector52",
+  "sectorId": 52,
+  "name": "Sector 52 — Housing Blocks & Twin Metro",
+  "bbox": { "south": 28.5828, "west": 77.3626, "north": 28.5939, "east": 77.3765 },
+  "origin": { "lat": 28.58835, "lon": 77.36955 },
+  "spawn": { "name": "Noida Sector 51 metro station entrance (node/13450635826)", "lat": 28.5858986, "lon": 77.375841, "heading": 0 },
+  "output": "apps/web/public/maps/sector52.json",
+  "routing": {
+    "routeCount": 5,
+    "minRouteLengthM": 120,
+    "laneOffsetM": 2,
+    "speedMin": 6,
+    "speedMax": 9,
+    "strategy": "in-bounds",
+    "maxCenterlineM": 450,
+    "excludeService": true
+  },
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30
+}

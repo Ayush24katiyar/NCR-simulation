@@ -1,0 +1,18 @@
+{
+  "name": "@ncr/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@ncr/content": "*",
+    "@ncr/shared": "*",
+    "@ncr/sim": "*",
+    "earcut": "^3.3.0"
+  }
+}

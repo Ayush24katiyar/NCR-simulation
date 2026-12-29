@@ -1,0 +1,12 @@
+{
+  "slug": "sector63",
+  "sectorId": 63,
+  "name": "Sector 63 — Industrial Estate",
+  "bbox": { "south": 28.6125, "west": 77.38, "north": 28.6245, "east": 77.3935 },
+  "origin": { "lat": 28.6185, "lon": 77.38675 },
+  "spawn": { "name": "Sector 63 Road x B Block Road junction", "lat": 28.61454, "lon": 77.38054, "heading": 0 },
+  "output": "apps/web/public/maps/sector63.json",
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30,
+  "routing": { "routeCount": 5, "minRouteLengthM": 120, "laneOffsetM": 2, "speedMin": 6, "speedMax": 9, "strategy": "in-bounds", "maxCenterlineM": 450, "excludeService": true }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "ncrsimulator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @ncr/web",
+    "build": "npm run build -w @ncr/web",
+    "preview": "npm run preview -w @ncr/web",
+    "smoke": "node tests/e2e/smoke.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "map:fetch": "node tools/map-pipeline/fetch-sector18.mjs",
+    "map:build": "node tools/map-pipeline/build-sector18.mjs"
+  },
+  "devDependencies": {
+    "@types/earcut": "^3.2.4",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

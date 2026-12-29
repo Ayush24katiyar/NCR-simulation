@@ -1,0 +1,12 @@
+{
+  "slug": "sector125",
+  "sectorId": 125,
+  "name": "Sector 125 — Amity University Campus",
+  "bbox": { "south": 28.5405, "west": 77.3272, "north": 28.5491, "east": 77.337 },
+  "origin": { "lat": 28.5448, "lon": 77.3321 },
+  "spawn": { "name": "Amity University, Noida campus centre (way/502875300 centroid)", "lat": 28.544486, "lon": 77.332774, "heading": 0 },
+  "output": "apps/web/public/maps/sector125.json",
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30,
+  "routing": { "routeCount": 5, "minRouteLengthM": 120, "laneOffsetM": 2, "speedMin": 6, "speedMax": 9, "strategy": "in-bounds", "maxCenterlineM": 450, "excludeService": true }
+}

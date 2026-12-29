@@ -1,0 +1,12 @@
+{
+  "slug": "sector15",
+  "sectorId": 15,
+  "name": "Sector 15 — Residential Grid & Metro",
+  "bbox": { "south": 28.5775, "west": 77.3055, "north": 28.586, "east": 77.316 },
+  "origin": { "lat": 28.58175, "lon": 77.31075 },
+  "spawn": { "name": "Noida Sector 15 metro station (node/6537285488)", "lat": 28.5848835, "lon": 77.3116118, "heading": 0 },
+  "output": "apps/web/public/maps/sector15.json",
+  "routing": { "routeCount": 5, "minRouteLengthM": 120, "laneOffsetM": 2, "speedMin": 6, "speedMax": 9, "strategy": "in-bounds", "maxCenterlineM": 450, "excludeService": true },
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30
+}

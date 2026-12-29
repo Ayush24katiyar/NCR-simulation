@@ -1,0 +1,285 @@
+{
+  "meta": {
+    "name": "Noida NCR — World Manifest",
+    "anchor": {
+      "lat": 28.58,
+      "lon": 77.345
+    },
+    "projection": "WGS84 -> UTM 43N (EPSG:32643); world x = easting - anchorEasting; world z = -(northing - anchorNorthing); +X east, -Z north",
+    "coordinateRule": "worldPoint = localMapPoint + chunk.worldOffset (x,z)",
+    "tileSizeM": 1200,
+    "overlapM": 80,
+    "generatedAt": "2026-12-29T13:24:35.502Z",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0"
+  },
+  "chunks": [
+    {
+      "slug": "sector125",
+      "name": "Sector 125 — Amity University Campus",
+      "sectorId": 125,
+      "kind": "sector",
+      "map": "sector125.json",
+      "bbox": {
+        "south": 28.5405,
+        "west": 77.3272,
+        "north": 28.5491,
+        "east": 77.337
+      },
+      "origin": {
+        "lat": 28.5448,
+        "lon": 77.3321
+      },
+      "worldOffset": {
+        "x": -1186.11,
+        "z": 3926.03
+      },
+      "localBounds": {
+        "minX": -519,
+        "minZ": -516,
+        "maxX": 519,
+        "maxZ": 516
+      },
+      "worldBounds": {
+        "minX": -1705.11,
+        "minZ": 3410.03,
+        "maxX": -667.11,
+        "maxZ": 4442.03
+      },
+      "sizeBytes": 47698,
+      "counts": {
+        "buildings": 55,
+        "roads": 150,
+        "pois": 34,
+        "routes": 5,
+        "parks": 6
+      },
+      "neighbors": []
+    },
+    {
+      "slug": "sector15",
+      "name": "Sector 15 — Residential Grid & Metro",
+      "sectorId": 15,
+      "kind": "sector",
+      "map": "sector15.json",
+      "bbox": {
+        "south": 28.5775,
+        "west": 77.3055,
+        "north": 28.586,
+        "east": 77.316
+      },
+      "origin": {
+        "lat": 28.58175,
+        "lon": 77.31075
+      },
+      "worldOffset": {
+        "x": -3354.6,
+        "z": -128.79
+      },
+      "localBounds": {
+        "minX": -553,
+        "minZ": -511,
+        "maxX": 553,
+        "maxZ": 511
+      },
+      "worldBounds": {
+        "minX": -3907.6,
+        "minZ": -639.79,
+        "maxX": -2801.6,
+        "maxZ": 382.21
+      },
+      "sizeBytes": 279055,
+      "counts": {
+        "buildings": 1175,
+        "roads": 201,
+        "pois": 17,
+        "routes": 5,
+        "parks": 8
+      },
+      "neighbors": []
+    },
+    {
+      "slug": "sector18",
+      "name": "Sector 18 / Atta Market",
+      "sectorId": 18,
+      "kind": "sector",
+      "map": "sector18.json",
+      "bbox": {
+        "south": 28.5675,
+        "west": 77.323,
+        "north": 28.5735,
+        "east": 77.329
+      },
+      "origin": {
+        "lat": 28.5705,
+        "lon": 77.326
+      },
+      "worldOffset": {
+        "x": -1838.42,
+        "z": 1089.19
+      },
+      "localBounds": {
+        "minX": -330,
+        "minZ": -369,
+        "maxX": 330,
+        "maxZ": 369
+      },
+      "worldBounds": {
+        "minX": -2168.42,
+        "minZ": 720.19,
+        "maxX": -1508.42,
+        "maxZ": 1458.19
+      },
+      "sizeBytes": 78362,
+      "counts": {
+        "buildings": 172,
+        "roads": 131,
+        "pois": 226,
+        "routes": 5,
+        "parks": 2
+      },
+      "neighbors": []
+    },
+    {
+      "slug": "sector52",
+      "name": "Sector 52 — Housing Blocks & Twin Metro",
+      "sectorId": 52,
+      "kind": "sector",
+      "map": "sector52.json",
+      "bbox": {
+        "south": 28.5828,
+        "west": 77.3626,
+        "north": 28.5939,
+        "east": 77.3765
+      },
+      "origin": {
+        "lat": 28.58835,
+        "lon": 77.36955
+      },
+      "worldOffset": {
+        "x": 2383.56,
+        "z": -972.78
+      },
+      "localBounds": {
+        "minX": -723,
+        "minZ": -659,
+        "maxX": 723,
+        "maxZ": 659
+      },
+      "worldBounds": {
+        "minX": 1660.56,
+        "minZ": -1631.78,
+        "maxX": 3106.56,
+        "maxZ": -313.78
+      },
+      "sizeBytes": 273865,
+      "counts": {
+        "buildings": 952,
+        "roads": 384,
+        "pois": 23,
+        "routes": 5,
+        "parks": 18
+      },
+      "neighbors": []
+    },
+    {
+      "slug": "sector62",
+      "name": "Sector 62 — IT & Education Hub",
+      "sectorId": 62,
+      "kind": "sector",
+      "map": "sector62.json",
+      "bbox": {
+        "south": 28.612,
+        "west": 77.3675,
+        "north": 28.624,
+        "east": 77.38
+      },
+      "origin": {
+        "lat": 28.618,
+        "lon": 77.37375
+      },
+      "worldOffset": {
+        "x": 2729.22,
+        "z": -4267.24
+      },
+      "localBounds": {
+        "minX": -655,
+        "minZ": -708,
+        "maxX": 655,
+        "maxZ": 708
+      },
+      "worldBounds": {
+        "minX": 2074.22,
+        "minZ": -4975.24,
+        "maxX": 3384.22,
+        "maxZ": -3559.24
+      },
+      "sizeBytes": 188683,
+      "counts": {
+        "buildings": 418,
+        "roads": 358,
+        "pois": 39,
+        "routes": 5,
+        "parks": 10
+      },
+      "neighbors": [
+        {
+          "slug": "sector63",
+          "overlapXm": 88.68,
+          "overlapZm": 1336.27,
+          "relation": "overlap"
+        }
+      ]
+    },
+    {
+      "slug": "sector63",
+      "name": "Sector 63 — Industrial Estate",
+      "sectorId": 63,
+      "kind": "sector",
+      "map": "sector63.json",
+      "bbox": {
+        "south": 28.6125,
+        "west": 77.38,
+        "north": 28.6245,
+        "east": 77.3935
+      },
+      "origin": {
+        "lat": 28.6185,
+        "lon": 77.38675
+      },
+      "worldOffset": {
+        "x": 3999.54,
+        "z": -4347.97
+      },
+      "localBounds": {
+        "minX": -704,
+        "minZ": -709,
+        "maxX": 704,
+        "maxZ": 709
+      },
+      "worldBounds": {
+        "minX": 3295.54,
+        "minZ": -5056.97,
+        "maxX": 4703.54,
+        "maxZ": -3638.97
+      },
+      "sizeBytes": 192631,
+      "counts": {
+        "buildings": 842,
+        "roads": 126,
+        "pois": 3,
+        "routes": 5,
+        "parks": 4
+      },
+      "neighbors": [
+        {
+          "slug": "sector62",
+          "overlapXm": 88.68,
+          "overlapZm": 1336.27,
+          "relation": "overlap"
+        }
+      ]
+    }
+  ],
+  "links": []
+}

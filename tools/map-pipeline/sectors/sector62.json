@@ -1,0 +1,21 @@
+{
+  "slug": "sector62",
+  "sectorId": 62,
+  "name": "Sector 62 — IT & Education Hub",
+  "bbox": { "south": 28.612, "west": 77.3675, "north": 28.624, "east": 77.38 },
+  "origin": { "lat": 28.618, "lon": 77.37375 },
+  "spawn": { "name": "Noida Sector 62 metro station (node/6539894863)", "lat": 28.6169861, "lon": 77.3735885, "heading": 0 },
+  "output": "apps/web/public/maps/sector62.json",
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30,
+  "routing": {
+    "routeCount": 5,
+    "minRouteLengthM": 120,
+    "laneOffsetM": 2,
+    "speedMin": 6,
+    "speedMax": 9,
+    "strategy": "in-bounds",
+    "maxCenterlineM": 450,
+    "excludeService": true
+  }
+}

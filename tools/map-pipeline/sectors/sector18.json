@@ -1,0 +1,12 @@
+{
+  "slug": "sector18",
+  "sectorId": 18,
+  "name": "Sector 18 / Atta Market",
+  "bbox": { "south": 28.5675, "west": 77.323, "north": 28.5735, "east": 77.329 },
+  "origin": { "lat": 28.5705, "lon": 77.326 },
+  "spawn": { "name": "Sector 18 metro gate", "lat": 28.57076, "lon": 77.32608, "heading": 0 },
+  "output": "apps/web/public/maps/sector18.json",
+  "routing": { "routeCount": 5, "minRouteLengthM": 120, "laneOffsetM": 2, "speedMin": 6, "speedMax": 9, "strategy": "in-bounds", "maxCenterlineM": 450, "excludeService": true },
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30
+}
