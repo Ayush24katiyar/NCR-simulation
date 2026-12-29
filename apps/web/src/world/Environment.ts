@@ -143,9 +143,12 @@ export class Environment {
     this.shadowGenerator.bias = 0.0009;
     this.shadowGenerator.normalBias = 0.03;
 
+    // Excluded by default: the streaming director opts in only the current
+    // chunk's facade meshes, so off-chunk windows never bleed into the glow pass.
     this.glow = new GlowLayer('glow', scene, {
       mainTextureRatio: 0.5,
       blurKernelSize: 32,
+      excludeByDefault: true,
     });
   }
 

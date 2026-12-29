@@ -5,8 +5,8 @@ import { Scene } from '@babylonjs/core/scene';
 
 export type FrameHook = (dtSeconds: number, elapsedSeconds: number) => void;
 
-export const MIN_CAMERA_RADIUS = 12;
-export const MAX_CAMERA_RADIUS = 70;
+export const MIN_CAMERA_RADIUS = 14;
+export const MAX_CAMERA_RADIUS = 80;
 export const DEFAULT_CAMERA_RADIUS = 26;
 
 /** Narrow view of Babylon's internal per-frame draw-call counter. */
@@ -17,7 +17,8 @@ interface DrawCallCounter {
 
 /**
  * Owns the Babylon engine, scene and orbit camera plus the render loop. App owns
- * what happens each frame through the hook, which runs just before scene.render().
+ * what happens each frame through the before/after hooks; the before hook runs
+ * just before scene.render() and the optional after hook right after it.
  */
 export class SceneController {
   readonly engine: Engine;
@@ -25,6 +26,7 @@ export class SceneController {
   readonly camera: ArcRotateCamera;
 
   private frameHook: FrameHook | null = null;
+  private afterFrameHook: (() => void) | null = null;
   private lastTime = 0;
   private elapsed = 0;
   private started = false;
@@ -46,11 +48,12 @@ export class SceneController {
       -Math.PI / 2,
       1.06,
       DEFAULT_CAMERA_RADIUS,
-      new Vector3(0, 1.1, 0),
+      new Vector3(0, 1.15, 0),
       this.scene,
     );
     this.camera.fov = 0.9;
     this.camera.minZ = 0.5;
+    // Covers the 900 m enable radius plus the largest orbit radius.
     this.camera.maxZ = 1400;
     this.camera.lowerRadiusLimit = MIN_CAMERA_RADIUS;
     this.camera.upperRadiusLimit = MAX_CAMERA_RADIUS;
@@ -61,19 +64,20 @@ export class SceneController {
     // Gentle orbit so a short drag turns the view without flinging the camera around.
     this.camera.angularSensibilityX = 2200;
     this.camera.angularSensibilityY = 2200;
-    // Panning is disabled so the car stays the orbit target.
+    // Panning is disabled so the debug marker stays the orbit target.
     this.camera.panningSensibility = 0;
     this.camera.attachControl(canvas, true);
-    // Arrow keys belong to the car; only pointer orbit and wheel zoom stay on the camera.
+    // Arrow keys move the marker; only pointer orbit and wheel zoom stay on the camera.
     this.camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');
 
     window.addEventListener('resize', this.resize);
   }
 
-  start(hook: FrameHook): void {
+  start(hook: FrameHook, afterHook?: () => void): void {
     if (this.started) return;
     this.started = true;
     this.frameHook = hook;
+    this.afterFrameHook = afterHook ?? null;
     this.lastTime = performance.now();
     this.engine.runRenderLoop(() => {
       const now = performance.now();
@@ -85,6 +89,7 @@ export class SceneController {
       this.frameHook?.(dt, this.elapsed);
       this.drawCallCounter?.fetchNewFrame?.();
       this.scene.render();
+      this.afterFrameHook?.();
     });
   }
 

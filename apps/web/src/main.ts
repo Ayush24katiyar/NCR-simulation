@@ -16,10 +16,10 @@ function showFatalError(error: unknown): void {
   const kicker = loading?.querySelector<HTMLElement>('.loading-kicker');
   const title = loading?.querySelector<HTMLElement>('.loading-title');
   if (kicker) kicker.textContent = 'Failed to start';
-  if (title) title.textContent = 'Sector 18 could not load';
+  if (title) title.textContent = 'World streaming slice could not load';
   if (loadingDetail) {
     loadingDetail.textContent =
-      `${message}\n\nCheck that WebGL2 is available and that maps/sector18.json was served, then reload.`;
+      `${message}\n\nCheck that WebGL2 is available and that maps/world.json and the start chunk were served, then reload.`;
   }
 }
 
@@ -30,6 +30,9 @@ async function boot(): Promise<void> {
   const app = new App({
     canvas,
     hudRoot,
+    onProgress: (detail) => {
+      if (loadingDetail) loadingDetail.textContent = detail;
+    },
     onFirstFrame: () => loading?.classList.add('hidden'),
   });
   await app.start();

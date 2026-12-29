@@ -10,12 +10,16 @@ grounded everyday systems, not a generic open-world city.
 
 As of 2026-12-29:
 
-- **Stage 0 viewer works (prototype visuals)**: a single-player Babylon.js slice
-  of Sector 18 / Atta Market (map, four lighting presets, procedural
-  auto-rickshaw placeholder, ambient traffic, HUD and minimap) lives in
-  `apps/web`. Meshes and textures are procedural placeholders; the Blender GLB
-  kits are built and verified but **not wired into the viewer yet**, and the
-  visuals are still prototype-level. `npm run smoke` passes.
+- **World-streaming viewer works (prototype visuals)**: the Babylon.js slice in
+  `apps/web` now streams the 20-chunk Noida world from `maps/world.json` (six
+  sectors plus fourteen real travel corridors) with preload, enable radii,
+  ownership clipping at seams, shared materials and a free camera. The
+  vehicle-free viewer uses a debug marker instead of the auto-rickshaw and
+  traffic placeholders (those modules stay on disk unused), plus four lighting
+  presets, a world-scale minimap and HUD. Meshes and textures are procedural
+  placeholders; the Blender GLB kits are built and verified but **not wired
+  into the viewer yet**. See [docs/RENDER_PIPELINE.md](docs/RENDER_PIPELINE.md).
+  `npm run smoke` passes.
 - **Tests**: 35 unit tests pass (`npm test`) across sim, shared code and map data.
 - **Map data**: 6 sector datasets — `sector18`, `sector15`, `sector52`,
   `sector62`, `sector63`, `sector125` — built with the pipeline's opt-in quality
@@ -23,9 +27,9 @@ As of 2026-12-29:
 - **Map pipeline and world manifest**: the multi-sector pipeline
   (`fetch-map.mjs`, `build-map.mjs`, `verify-map.mjs`, `build-world.mjs`) places
   every sector in one global Noida frame (anchor 28.58 N / 77.345 E) via
-  `apps/web/public/maps/world.json`. It currently has **5 disconnected islands**:
-  sector 62 and 63 border each other, while sector 18, 15, 52 and 125 are
-  isolated. Corridor chunks to bridge the gaps are planned, not built yet.
+  `apps/web/public/maps/world.json`. It now has **20 chunks in one connected
+  component**: six sectors and the fourteen real corridor chunks that bridge
+  them, with five OSRM travel links (see `docs/CORRIDORS.md`).
 - **Blender asset kits**: 19 original GLBs across `vehicles` (2), `props` (3),
   `street` (4), `streetscape` (6) and `vehicles_extra` (4), with `.blend`
   sources, generator scripts and preview renders (see
@@ -51,15 +55,24 @@ npm run smoke        # browser smoke test; run while `npm run preview` is servin
 `npm run smoke` uses `playwright-core` with an already-installed Chrome or Edge
 (override with `CHROME_PATH`, or point `BASE_URL` at another server, e.g. the dev
 server). It defaults to `http://127.0.0.1:4173/`; if Vite preview binds to
-`localhost` only, run `BASE_URL=http://localhost:4173/ npm run smoke`. It writes
-a night screenshot to `artifacts/sector18-night.png`.
+`localhost` only, run `BASE_URL=http://localhost:4173/ npm run smoke`. It waits
+for streaming readiness, cycles presets, teleports from Sector 18 through
+`corridor-18-15` to Sector 15, checks ownership counts against `world.json`,
+and writes `artifacts/world-sector18.png` and
+`artifacts/world-corridor-18-15.png`.
 
-First-slice controls: **WASD / Arrows** drive, **Space** brake, **R** reset to the
-metro spawn, **T** cycles the four lighting looks (morning haze, hot afternoon,
-dusk, monsoon night). Drag the mouse to orbit, use the wheel to zoom; the camera
-eases back behind the auto-rickshaw when you stop dragging. The HUD always shows
-the OpenStreetMap attribution (`© OpenStreetMap contributors · ODbL`) and a
-sample gig from `@ncr/content`.
+Viewer controls (no vehicles): **WASD / Arrows** move the debug marker,
+**Shift** moves faster, **1 / 2 / 3** select walk (1.5 m/s), brisk (6 m/s) or
+fast (16 m/s), **R** resets to the Sector 18 spawn, **T** cycles the four
+lighting looks (morning haze, hot afternoon, dusk, monsoon night). Drag the
+mouse to orbit, use the wheel to zoom; the camera follows the marker. Nearby
+chunks stream in automatically and sleep/evict when far away; `?chunk=<slug>`
+starts on another manifest chunk. The HUD always shows the OpenStreetMap
+attribution (`© OpenStreetMap contributors · ODbL`), the current chunk
+name and kind, world coordinates and chunk state; it shows the sample Sector 18
+gig from `@ncr/content` only while the marker is in Sector 18. Debug hooks
+(`__NCR_WORLD_DEBUG__`, `__NCR_TELEPORT__`, `__NCR_GOTO_CHUNK__`) are documented
+in [docs/RENDER_PIPELINE.md](docs/RENDER_PIPELINE.md).
 
 ## Key decisions
 
@@ -118,6 +131,9 @@ The full budgets and QA notes are in
   snapshots, quality settings, counts and known limitations.
 - [docs/CORRIDORS.md](docs/CORRIDORS.md) - the 14 real travel-corridor chunks,
   the five OSRM travel links and the single-island world manifest.
+- [docs/RENDER_PIPELINE.md](docs/RENDER_PIPELINE.md) - world-streaming renderer:
+  chunk state machine, enable radii, seam ownership clipping, streaming
+  priorities, shared materials, debug hooks and current limitations.
 - [tools/map-pipeline/README.md](tools/map-pipeline/README.md) - how the
   fetch/build/verify pipeline and the world coordinate manifest work, including
   the global anchor and how to add a sector or corridor chunk.
