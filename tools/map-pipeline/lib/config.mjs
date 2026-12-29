@@ -12,6 +12,14 @@ export const PIPELINE_DIR = resolve(HERE, '..');
 export const REPO_ROOT = resolve(PIPELINE_DIR, '..', '..');
 export const SECTORS_DIR = join(PIPELINE_DIR, 'sectors');
 export const DATA_DIR = join(PIPELINE_DIR, 'data');
+export const REFERENCE_BUILDINGS_PATH = join(PIPELINE_DIR, 'reference', 'buildings.json');
+export const TEMPORAL_HEIGHTS_PATH = resolve(
+  REPO_ROOT,
+  'tools',
+  'map-heights',
+  'out',
+  'temporal-heights-2023.json',
+);
 
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 export const BBOX_SIDE_WARN_M = 2500;

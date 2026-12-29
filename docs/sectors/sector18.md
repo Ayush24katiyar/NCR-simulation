@@ -24,20 +24,21 @@ with the pipeline's opt-in map-quality settings.
 | Routing | routeCount 5, minRouteLengthM 120, laneOffsetM 2, speedMin 6, speedMax 9, strategy `in-bounds`, maxCenterlineM 450, excludeService `true` |
 | Quality flags | `inferKindsFromLanduse: true`, `polygonOverhangMaxM: 30` |
 
-## Counts (payload 78,362 bytes; legacy build was 77,689 bytes)
+## Counts (payload 79,833 bytes; legacy build was 77,689 bytes)
 
 | Buildings | Roads | POIs | Parks | Routes |
 | --- | --- | --- | --- | --- |
 | 172 | 131 | 226 | 2 | 5 |
 
-- **Buildings (172, 3 skipped):** kinds `residential` 96, `commercial` 72,
+- **Buildings (173, 2 skipped):** kinds `residential` 96, `commercial` 73,
   `other` 3, `religious` 1 (legacy: `other` 156, `commercial` 16, `religious` 1).
-  Height source `fallback` 149, `levels` 23, `height` tag 0; heights 3.2–40 m
-  (commercial 3.2–40, residential 10.3–15.9, other 7.8–8.9, religious 10.3).
+  Height source `reference` 11, `temporal-2023` 122, `fallback` 26, `levels` 14,
+  `height` tag 0; heights 3.0–179.0 m (tallest: Wave One 179 m reference; The
+  Great India Place 22 m reference).
   The 3 remaining `other` are way/351567350, way/351567352, way/351567392.
-  `polygonOverhangMaxM: 30` skipped one legacy building, way/44819871
-  ("The Great India Place", footprint overhangs north bound by 64.71 m); its
-  `mall` POI (also way/44819871) remains in `pois`.
+  `polygonOverhangMaxM: 30` would skip way/44819871 ("The Great India Place",
+  footprint overhangs north bound by 64.71 m); the curated reference override
+  restores it (collider clipped to bounds), and its `mall` POI remains in `pois`.
 - **Roads (131, 0 skipped):** classes `local` 85, `major` 29, `foot` 17;
   widths local 5–7, major 5.2–12, foot 2.2 m; 44 of 602 road points sit
   outside bounds within the 80 m keep margin. Unchanged from legacy.
@@ -77,9 +78,9 @@ Closing gaps are 4.00–4.01 m. All 5 routes have 0 points on bounds edges
 node tools/map-pipeline/verify-map.mjs apps/web/public/maps/sector18.json \
   --min-buildings 100 --min-roads 80 --min-pois 50 --min-parks 1
 # [map:verify] PASS apps/web/public/maps/sector18.json
-# [map:verify] counts: buildings 172, roads 131, pois 226, routes 5, parks 2
+# [map:verify] counts: buildings 173, roads 131, pois 226, routes 5, parks 2
 # [map:verify] info: 0 route point(s) on bounds edges (informational, not a failure)
 ```
 
 Spawn (7.27, -28.97) is not inside any building collider expanded by 1.1 m
-(0 hits). `npx vitest run tests/map.test.ts` passes 9/9 tests against this build.
+(0 hits). `npx vitest run tests/map.test.ts` passes 11/11 tests against this build.

@@ -8,13 +8,14 @@ const MAP_URL = new URL('../apps/web/public/maps/sector18.json', import.meta.url
 /** Must match SPAWN_LATLON in tools/map-pipeline/build-sector18.mjs. */
 const SPAWN_LATLON = { lat: 28.57076, lon: 77.32608 };
 
-function loadMap(): MapData {
+function loadMapFile(filename: string): MapData {
+  const url = new URL(`../apps/web/public/maps/${filename}`, import.meta.url);
   let text: string;
   try {
-    text = readFileSync(MAP_URL, 'utf8');
+    text = readFileSync(url, 'utf8');
   } catch (error) {
     throw new Error(
-      `Missing built map at ${fileURLToPath(MAP_URL)}. Run "npm run map:build" first ` +
+      `Missing built map at ${fileURLToPath(url)}. Run "npm run map:build" first ` +
         '(and "npm run map:fetch" if tools/map-pipeline/data/sector18.raw.json is absent).',
       { cause: error },
     );
@@ -22,7 +23,7 @@ function loadMap(): MapData {
   return JSON.parse(text) as MapData;
 }
 
-const map = loadMap();
+const map = loadMapFile('sector18.json');
 
 const BUILDING_KINDS = ['commercial', 'residential', 'education', 'religious', 'industrial', 'other'];
 const ROAD_CLASSES = ['major', 'local', 'foot'];
@@ -125,7 +126,7 @@ describe('Sector 18 map chunk', () => {
     expect(map.spawn.z).toBeGreaterThan(-40);
   });
 
-  it('has valid buildings: unique ids, finite footprints, heights in 3..40 m and clipped colliders', () => {
+  it('has valid buildings: unique ids, finite footprints, heights in 3..350 m and clipped colliders', () => {
     const b = map.bounds;
     const ids = new Set<string>();
     for (const building of map.buildings) {
@@ -137,12 +138,34 @@ describe('Sector 18 map chunk', () => {
       expect(BUILDING_KINDS, `${label} kind`).toContain(building.kind);
       if (building.name !== undefined) expect(building.name.trim().length).toBeGreaterThan(0);
       if (building.heightSource !== undefined) {
-        expect(['height', 'levels', 'fallback']).toContain(building.heightSource);
+        expect(['height', 'levels', 'temporal-2023', 'reference', 'fallback']).toContain(
+          building.heightSource,
+        );
       }
 
       expect(isFiniteNumber(building.height), `${label} height not finite`).toBe(true);
       expect(building.height, `${label} height below 3 m`).toBeGreaterThanOrEqual(3);
-      expect(building.height, `${label} height above 40 m`).toBeLessThanOrEqual(40);
+      expect(building.height, `${label} height above 350 m`).toBeLessThanOrEqual(350);
+
+      if (building.heightSource !== 'reference') {
+        expect(building.storeys, `${label} storeys only on reference overrides`).toBeUndefined();
+        expect(building.archetype, `${label} archetype only on reference overrides`).toBeUndefined();
+        expect(
+          building.heightConfidence,
+          `${label} heightConfidence only on reference overrides`,
+        ).toBeUndefined();
+      } else {
+        if (building.storeys !== undefined) {
+          expect(isFiniteNumber(building.storeys) && building.storeys > 0).toBe(true);
+        }
+        if (building.archetype !== undefined) {
+          expect(typeof building.archetype).toBe('string');
+          expect(building.archetype.trim().length).toBeGreaterThan(0);
+        }
+        if (building.heightConfidence !== undefined) {
+          expect(['high', 'medium', 'low']).toContain(building.heightConfidence);
+        }
+      }
 
       expect(building.footprint.length, `${label} footprint points`).toBeGreaterThanOrEqual(3);
       building.footprint.forEach((point, i) => expectFinitePoint(point, `${label} footprint[${i}]`));
@@ -242,6 +265,26 @@ describe('Sector 18 map chunk', () => {
     }
   });
 
+  it('contains the curated Sector 18 reference landmarks', () => {
+    const waveOne = map.buildings.find((building) => building.id === 'way/906721182');
+    expect(waveOne).toBeDefined();
+    expect(Math.abs(waveOne!.height - 179)).toBeLessThanOrEqual(0.1);
+    expect(waveOne!.heightSource).toBe('reference');
+    expect(waveOne!.storeys).toBe(41);
+    expect(waveOne!.archetype).toBe('office_tower');
+    expect(waveOne!.heightConfidence).toBe('medium');
+
+    // Restored via a reference override that bypasses the 30 m overhang guard.
+    const gip = map.buildings.find((building) => building.id === 'way/44819871');
+    expect(gip).toBeDefined();
+    expect(gip!.height).toBe(22);
+    expect(gip!.heightSource).toBe('reference');
+    expect(gip!.storeys).toBe(4);
+    expect(gip!.archetype).toBe('mall');
+
+    expect(map.buildings.some((building) => building.heightSource === 'temporal-2023')).toBe(true);
+  });
+
   it('has valid park polygons', () => {
     const ids = new Set<string>();
     for (const park of map.parks) {
@@ -252,5 +295,36 @@ describe('Sector 18 map chunk', () => {
       park.footprint.forEach((point, i) => expectFinitePoint(point, `${label} footprint[${i}]`));
       expect(ringArea(park.footprint), `${label} area`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Curated reference landmarks across corridor maps', () => {
+  it('keeps high-rise reference overrides above the old 40 m clamp', () => {
+    const celesteMap = loadMapFile('corridor-18-125-e.json');
+    const supernovaMap = loadMapFile('corridor-18-125-d.json');
+    const iskconMap = loadMapFile('corridor-18-62-c.json');
+
+    const celeste = celesteMap.buildings.find((building) => building.id === 'way/421790973');
+    expect(celeste).toBeDefined();
+    expect(celeste!.height).toBeCloseTo(121, 1);
+    expect(celeste!.heightSource).toBe('reference');
+
+    const europa = celesteMap.buildings.find((building) => building.id === 'way/421790977');
+    expect(europa).toBeDefined();
+    expect(europa!.height).toBeCloseTo(121, 1);
+    expect(europa!.heightSource).toBe('reference');
+
+    const supernova = supernovaMap.buildings.find((building) => building.id === 'way/351621368');
+    expect(supernova).toBeDefined();
+    expect(Math.abs(supernova!.height - 300)).toBeLessThanOrEqual(0.1);
+    expect(supernova!.heightSource).toBe('reference');
+
+    const iskcon = iskconMap.buildings.find((building) => building.id === 'way/351566991');
+    expect(iskcon).toBeDefined();
+    expect(Math.abs(iskcon!.height - 45)).toBeLessThanOrEqual(0.1);
+    expect(iskcon!.heightSource).toBe('reference');
+
+    const tallReferenceHeights = [celeste!.height, supernova!.height, iskcon!.height];
+    expect(tallReferenceHeights.some((height) => height > 40)).toBe(true);
   });
 });

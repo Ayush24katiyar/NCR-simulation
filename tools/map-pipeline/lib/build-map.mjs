@@ -10,6 +10,13 @@ export const MIN_BUILDING_AREA_M2 = 4;
 export const MIN_PARK_AREA_M2 = 10;
 export const POINT_EPSILON_M = 0.05;
 export const DEFAULT_PARK_MAX_AREA_M2 = 250000;
+export const MIN_BUILDING_HEIGHT_M = 3;
+export const MAX_BUILDING_HEIGHT_M = 350;
+const MAX_OSM_HEIGHT_TAG_M = 350;
+const MAX_OSM_LEVELS = 80;
+const MIN_TEMPORAL_HEIGHT_M = 3;
+const MAX_TEMPORAL_HEIGHT_M = 90;
+const REFERENCE_CONFIDENCES = new Set(['high', 'medium', 'low']);
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -340,14 +347,14 @@ function inferKindFromLanduse(x, z, landusePolygons) {
   return null;
 }
 
-/** Fallback massing ranges [min, max] in metres for buildings without height tags. */
-const FALLBACK_HEIGHT_M = {
-  commercial: [8, 13],
-  residential: [10, 16],
-  education: [8, 12],
-  religious: [8, 12],
-  industrial: [7, 11],
-  other: [7, 11],
+/** Fallback massing ranges [min, max] in metres for buildings without usable height data. */
+export const FALLBACK_HEIGHT_M = {
+  commercial: [8, 14],
+  residential: [9, 16],
+  education: [10, 16],
+  religious: [9, 16],
+  industrial: [6, 10],
+  other: [7, 12],
 };
 
 function parseMetres(value) {
@@ -360,19 +367,112 @@ function parseMetres(value) {
   return Number.isFinite(metres) ? metres : null;
 }
 
-/** Returns { height, heightSource }: height tag first, then levels * 3.2, then kind fallback. */
-function buildingHeight(tags, kind, id) {
+/**
+ * Index curated reference overrides by OSM id. Accepts either an object keyed
+ * by id (values may omit `id`) or an array of entries with an `id` field, or a
+ * pre-built Map. Invalid entries fail loudly so bad reference data cannot
+ * silently change heights.
+ */
+export function indexReferenceBuildings(raw) {
+  if (raw instanceof Map) return raw;
+  const map = new Map();
+  if (raw === undefined || raw === null) return map;
+  let entries;
+  if (Array.isArray(raw)) {
+    entries = raw.map((entry) => [entry?.id, entry]);
+  } else if (typeof raw === 'object') {
+    entries = Object.entries(raw);
+  } else {
+    throw new Error('Reference buildings must be an object keyed by OSM id or an array of entries');
+  }
+  for (const [key, entry] of entries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new Error(`Invalid reference building ${JSON.stringify(key)}: expected an object`);
+    }
+    const id = typeof entry.id === 'string' && entry.id.length > 0 ? entry.id : key;
+    if (typeof id !== 'string' || !/^(way|node|relation)\/\d+$/.test(id)) {
+      throw new Error(`Invalid reference building id ${JSON.stringify(id)}`);
+    }
+    if (!Number.isFinite(entry.heightM) || entry.heightM <= 0) {
+      throw new Error(`Reference building ${id}: heightM must be a positive finite number`);
+    }
+    if (entry.confidence !== undefined && !REFERENCE_CONFIDENCES.has(entry.confidence)) {
+      throw new Error(`Reference building ${id}: confidence must be high, medium or low`);
+    }
+    if (map.has(id)) throw new Error(`Duplicate reference building id ${id}`);
+    map.set(id, { ...entry, id });
+  }
+  return map;
+}
+
+/** Lookup table for temporal heights, accepting the full extractor JSON. */
+function temporalBuildingsLookup(temporal) {
+  if (!temporal || typeof temporal !== 'object') return null;
+  if (temporal.buildings && typeof temporal.buildings === 'object' && !Array.isArray(temporal.buildings)) {
+    return temporal.buildings;
+  }
+  return temporal;
+}
+
+/** Usable temporal p75 in metres, or null when the record must not be trusted. */
+function temporalHeight(id, temporalLookup) {
+  if (!temporalLookup) return null;
+  const record = temporalLookup[id];
+  if (!record || typeof record !== 'object') return null;
+  const flagged = Array.isArray(record.flags) && record.flags.length > 0;
+  if (record.usable !== true || record.status !== 'ok' || flagged) return null;
+  if (!Number.isFinite(record.p75)) return null;
+  if (record.p75 < MIN_TEMPORAL_HEIGHT_M || record.p75 > MAX_TEMPORAL_HEIGHT_M) return null;
+  return record.p75;
+}
+
+/**
+ * Height precedence: reference override, OSM height tag, OSM levels, usable
+ * temporal 2023 p75, then deterministic kind fallback. Clamped to 3..350 m.
+ */
+function buildingHeight(tags, kind, id, referenceEntry, temporalLookup) {
+  if (referenceEntry) {
+    return {
+      height: clamp(round1(referenceEntry.heightM), MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M),
+      heightSource: 'reference',
+      ...(Number.isFinite(referenceEntry.storeys) && referenceEntry.storeys > 0
+        ? { storeys: referenceEntry.storeys }
+        : {}),
+      ...(typeof referenceEntry.archetype === 'string' && referenceEntry.archetype.trim().length > 0
+        ? { archetype: referenceEntry.archetype.trim() }
+        : {}),
+      ...(REFERENCE_CONFIDENCES.has(referenceEntry.confidence)
+        ? { heightConfidence: referenceEntry.confidence }
+        : {}),
+    };
+  }
   const tagged = parseMetres(tags.height);
-  if (tagged !== null && tagged >= 2 && tagged <= 80) {
-    return { height: clamp(round1(tagged), 3, 40), heightSource: 'height' };
+  if (tagged !== null && tagged >= 2 && tagged <= MAX_OSM_HEIGHT_TAG_M) {
+    return {
+      height: clamp(round1(tagged), MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M),
+      heightSource: 'height',
+    };
   }
   const levels = Number.parseFloat(tags['building:levels']);
-  if (Number.isFinite(levels) && levels >= 1 && levels <= 25) {
-    return { height: clamp(round1(levels * 3.2), 3, 40), heightSource: 'levels' };
+  if (Number.isFinite(levels) && levels >= 1 && levels <= MAX_OSM_LEVELS) {
+    return {
+      height: clamp(round1(levels * 3.2), MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M),
+      heightSource: 'levels',
+    };
+  }
+  const temporal = temporalHeight(id, temporalLookup);
+  if (temporal !== null) {
+    return {
+      height: clamp(round1(temporal), MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M),
+      heightSource: 'temporal-2023',
+    };
   }
   const [min, max] = FALLBACK_HEIGHT_M[kind];
   const height = min + hashUnit(id) * (max - min);
-  return { height: clamp(round1(height), 3, 40), heightSource: 'fallback' };
+  return {
+    height: clamp(round1(height), MIN_BUILDING_HEIGHT_M, MAX_BUILDING_HEIGHT_M),
+    heightSource: 'fallback',
+  };
 }
 
 const SKIPPED_HIGHWAYS = new Set([
@@ -604,12 +704,14 @@ function buildInBoundsLoop(centerline, bounds, laneOffsetM) {
  * Build the full MapData object from a raw snapshot wrapper and normalized
  * sector config. Also returns skip counters used by the CLI report.
  */
-export function buildMapWithStats(raw, config) {
+export function buildMapWithStats(raw, config, options = {}) {
   const elements = raw?.osm?.elements;
   if (!Array.isArray(elements)) {
     throw new Error('Raw snapshot has no osm.elements array; run the fetch-map CLI first.');
   }
 
+  const referenceById = indexReferenceBuildings(options.reference);
+  const temporalLookup = temporalBuildingsLookup(options.temporal);
   const bbox = config.bbox;
   const project = makeProjector(config.origin);
   const routing = config.routing;
@@ -682,7 +784,11 @@ export function buildMapWithStats(raw, config) {
         skipped.buildings++;
         continue;
       }
-      if (!ringWithinOverhang(rawRing)) {
+      // Curated reference landmarks are kept even when their footprint overhangs
+      // the map bounds (the collider is still clipped below); their geometry
+      // must otherwise still be valid.
+      const referenceEntry = referenceById.get(id);
+      if (!referenceEntry && !ringWithinOverhang(rawRing)) {
         skipped.buildings++;
         continue;
       }
@@ -697,7 +803,13 @@ export function buildMapWithStats(raw, config) {
         const inferred = inferKindFromLanduse(cx, cz, landusePolygons);
         if (inferred) kind = inferred;
       }
-      const { height, heightSource } = buildingHeight(tags, kind, id);
+      const { height, heightSource, storeys, archetype, heightConfidence } = buildingHeight(
+        tags,
+        kind,
+        id,
+        referenceEntry,
+        temporalLookup,
+      );
       const xs = rawRing.map((p) => p[0]);
       const zs = rawRing.map((p) => p[1]);
       const collider = [
@@ -717,6 +829,9 @@ export function buildMapWithStats(raw, config) {
         kind,
         height,
         heightSource,
+        ...(storeys !== undefined ? { storeys } : {}),
+        ...(archetype !== undefined ? { archetype } : {}),
+        ...(heightConfidence !== undefined ? { heightConfidence } : {}),
         footprint: rawRing.map((p) => [round2(p[0]), round2(p[1])]),
         collider,
       };

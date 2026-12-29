@@ -5,11 +5,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
+  REFERENCE_BUILDINGS_PATH,
+  TEMPORAL_HEIGHTS_PATH,
   loadSectorConfig,
   rawPathForSlug,
   resolveOutputPath,
 } from './lib/config.mjs';
-import { buildMapWithStats, polylineLength } from './lib/build-map.mjs';
+import { buildMapWithStats, indexReferenceBuildings, polylineLength } from './lib/build-map.mjs';
 
 function parseArgs(argv) {
   let input;
@@ -29,6 +31,24 @@ const countBy = (list, key) => {
   for (const item of list) result[item[key]] = (result[item[key]] || 0) + 1;
   return result;
 };
+
+async function readJsonFile(path, label) {
+  let text;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch (cause) {
+    throw new Error(
+      `Could not read ${label} ${path}: ${cause instanceof Error ? cause.message : cause}`,
+    );
+  }
+  try {
+    return JSON.parse(text);
+  } catch (cause) {
+    throw new Error(
+      `Invalid JSON in ${label} ${path}: ${cause instanceof Error ? cause.message : cause}`,
+    );
+  }
+}
 
 export async function runBuildCli(argv = process.argv.slice(2)) {
   try {
@@ -55,7 +75,13 @@ export async function runBuildCli(argv = process.argv.slice(2)) {
       );
     }
 
-    const { map, skipped } = buildMapWithStats(raw, config);
+    // Curated reference overrides and temporal heights are build-time inputs
+    // only; they are read once here and never bundled into the built map.
+    const reference = indexReferenceBuildings(
+      await readJsonFile(REFERENCE_BUILDINGS_PATH, 'reference buildings'),
+    );
+    const temporal = await readJsonFile(TEMPORAL_HEIGHTS_PATH, 'temporal heights');
+    const { map, skipped } = buildMapWithStats(raw, config, { reference, temporal });
     const { buildings, roads, pois, routes, parks, bounds, spawn } = map;
 
     await mkdir(dirname(outPath), { recursive: true });
@@ -75,8 +101,13 @@ export async function runBuildCli(argv = process.argv.slice(2)) {
     console.log(
       `[map:build] bounds: x ${bounds.minX}..${bounds.maxX}, z ${bounds.minZ}..${bounds.maxZ}; spawn (${spawn.x}, ${spawn.z}) heading ${spawn.heading}${spawnBlocked ? ' [WARNING: inside a building collider + car radius]' : ''}`,
     );
+    const heightSources = countBy(buildings, 'heightSource');
+    const referenceApplied = heightSources.reference ?? 0;
     console.log(
-      `[map:build] buildings: ${buildings.length} (skipped ${skipped.buildings}) kinds ${JSON.stringify(countBy(buildings, 'kind'))} heights ${JSON.stringify(countBy(buildings, 'heightSource'))}`,
+      `[map:build] buildings: ${buildings.length} (skipped ${skipped.buildings}) kinds ${JSON.stringify(countBy(buildings, 'kind'))} heightSources ${JSON.stringify(heightSources)}`,
+    );
+    console.log(
+      `[map:build] reference overrides: ${referenceApplied} applied (${reference.size} curated entries in ${REFERENCE_BUILDINGS_PATH})`,
     );
     console.log(
       `[map:build] roads: ${roads.length} (skipped ${skipped.roads}) classes ${JSON.stringify(countBy(roads, 'class'))}`,

@@ -15,7 +15,7 @@ export type BuildingKind =
 
 export type RoadClass = 'major' | 'local' | 'foot';
 
-export type HeightSource = 'height' | 'levels' | 'fallback';
+export type HeightSource = 'height' | 'levels' | 'temporal-2023' | 'reference' | 'fallback';
 
 export interface MapBounds {
   minX: number;
@@ -37,6 +37,10 @@ export interface BuildingDef {
   kind: BuildingKind;
   height: number;
   heightSource?: HeightSource;
+  /** Only present on curated reference overrides. */
+  storeys?: number;
+  archetype?: string;
+  heightConfidence?: 'high' | 'medium' | 'low';
   footprint: Vec2[];
   collider: ColliderBox;
 }

@@ -21,15 +21,16 @@ Playable map slice for the Sector 63 industrial estate, Noida, built by `tools/m
 | Routing | routeCount 5, minRouteLengthM 120, laneOffsetM 2, speedMin 6, speedMax 9, strategy `in-bounds`, maxCenterlineM 450, excludeService true |
 | Quality flags | `inferKindsFromLanduse: true`, `polygonOverhangMaxM: 30` |
 
-## Counts (payload 192,631 bytes)
+## Counts (payload 196,547 bytes)
 
 | Buildings | Roads | POIs | Parks | Routes |
 | --- | --- | --- | --- | --- |
 | 842 | 126 | 3 | 4 | 5 |
 
 - **Buildings:** kinds `industrial` 760, `commercial` 81, `other` 1
-  (way/351330345). Height source `fallback` 828, `height` tag 13, `levels` 1;
-  heights 7.0–15.0 m. 0 buildings skipped, no footprint overhangs bounds.
+  (way/351330345). Height source `temporal-2023` 816, `height` tag 13,
+  `fallback` 11, `reference` 2 (SBE Noida, Sector 63 large shed); heights
+  4.0–22.0 m. 0 buildings skipped, no footprint overhangs bounds.
 - **Roads:** classes `local` 102, `major` 21, `foot` 3 (6 skipped). Named ways:
   Sector 63 Road, B Block Road, Dharampal Satyapal Road (major); Lohia Road,
   A Block Road (local). 49 of 636 road points sit outside the bounds but within
@@ -60,7 +61,7 @@ lane offset = 908 m); 0 points on any bounds edge.
   guard dropped way/71834270, 71.33 m past `minZ`, and way/864271196, 31.78 m
   past `minZ`); routes 2348–2851 m with 8 edge points → five 908 m in-bounds
   loops with 0 edge points. Roads and POIs unchanged.
-- POI-sparse (3 POIs); most buildings rely on height fallbacks (13 `height` + 1 `levels`).
+- POI-sparse (3 POIs); heights are mostly temporal-2023 (816) plus 13 `height` tags, 11 fallbacks and 2 reference landmarks.
 - Spawn is not inside any building collider expanded by 1.1 m (0 hits).
 - Unverified: per-way skip reasons for the 6 roads and 4 parks (build reports
   skip counts only). Built offline from the committed snapshot, opt-in flags above.

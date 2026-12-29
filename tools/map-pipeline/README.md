@@ -115,7 +115,10 @@ node tools/map-pipeline/verify-map.mjs apps/web/public/maps/sector18.json \
 `verify-map.mjs` prints a PASS/FAIL summary with counts and exits non-zero on
 failure. It checks meta attribution (`© OpenStreetMap contributors`), license
 (`ODbL 1.0`) and counts, finite bounds straddling the origin, unique ids,
-building kinds/heights/footprints/colliders, road classes/widths/points and
+building kinds/heights (3..350 m), `heightSource` values
+(`height|levels|temporal-2023|reference|fallback`), optional reference fields
+(`storeys` positive finite, `archetype` string, `heightConfidence`
+`high|medium|low`), footprints/colliders, road classes/widths/points and
 80 m keep margin, named POIs inside bounds, route loops (3+ points, closing gap
 <= max(12, 2 * laneOffset + 2) m, length > minRouteLength, speed in range),
 park polygons, spawn placement (inside bounds and not inside any building
@@ -132,9 +135,30 @@ npm run map:fetch   # node tools/map-pipeline/fetch-sector18.mjs -> sector18
 npm run map:build   # node tools/map-pipeline/build-sector18.mjs -> sector18
 ```
 
-`map:build` is fully offline: it reads the committed raw snapshot, so a network
-outage or an Overpass rate limit never blocks a rebuild. `map:fetch` is only
-needed to refresh or re-run a snapshot.
+`map:build` is fully offline: it reads the committed raw snapshot, the curated
+reference file and the committed temporal-heights lookup, so a network outage or
+an Overpass rate limit never blocks a rebuild. `map:fetch` is only needed to
+refresh or re-run a snapshot.
+
+Rebuild all 20 chunks (6 sectors + 14 corridors) and the world manifest offline:
+
+```sh
+node tools/map-pipeline/build-map.mjs <slug>
+# or, for every config in tools/map-pipeline/sectors/:
+Get-ChildItem tools/map-pipeline/sectors -Filter *.json | ForEach-Object {
+  node tools/map-pipeline/build-map.mjs $_.BaseName
+}
+node tools/map-pipeline/build-world.mjs
+```
+
+The build CLI reads `tools/map-pipeline/reference/buildings.json` and
+`tools/map-heights/out/temporal-heights-2023.json` once per chunk and passes
+them to `buildMapWithStats(raw, config, { reference, temporal })`. Neither input
+is bundled into the built map; only the resulting heights and height sources
+are stored. `buildMapWithStats(raw, config)` and `buildMap(raw, config)` remain
+callable without the optional third argument. When temporal heights contribute,
+surfaces should credit “Building heights: Google Research Open Buildings 2.5D
+Temporal Dataset (CC BY 4.0/ODbL)”.
 
 ## Sector 18 / Atta Market slice
 
@@ -351,16 +375,37 @@ Output: `config.output`, `apps/web/public/maps/sector18.json` for Sector 18
   apartments, house, dormitory), education (school, university, college,
   kindergarten), religious (church, temple, mosque, hindu_temple, muslim,
   religious), industrial (industrial, warehouse, garage), otherwise other.
-  Height: `height` tag in metres (feet converted), then `building:levels` x 3.2,
-  then a deterministic fallback per kind seeded from the OSM id (commercial
-  8-13 m, residential 10-16 m, education/religious 8-12 m, other 7-11 m),
-  clamped to 3-40 m. With `inferKindsFromLanduse: true`, `other` buildings
-  without a `shop` tag take the kind of the smallest-area containing closed
-  `way["landuse"]` polygon before the height fallback runs (explicit building
-  tags and `shop` win). With `polygonOverhangMaxM` set, buildings with any
+  **Height precedence** (first match wins, all heights clamped to 3-350 m):
+  1. **Reference override** (`tools/map-pipeline/reference/buildings.json`,
+     keyed by OSM id `way/<id>`) → `heightSource: "reference"`; `heightM`
+     clamped 3-350, optional `storeys`, `archetype` and `heightConfidence`
+     (`high|medium|low`) copied onto the building. Reference buildings win over
+     OSM tags and temporal heights and bypass `polygonOverhangMaxM` (so
+     landmarks like GIP `way/44819871` are kept; the collider is still clipped
+     to bounds and a degenerate ring/collider is still skipped).
+  2. **OSM `height` tag** in metres (feet converted), accepted from 2-350 m →
+     `heightSource: "height"`.
+  3. **OSM `building:levels`** from 1-80 levels x 3.2 m → `heightSource:
+     "levels"`.
+  4. **Temporal 2023 p75** from `tools/map-heights/out/temporal-heights-2023.json`
+     only when the record has `status: "ok"`, `usable: true`, no flags and a
+     finite `p75` in 3-90 m → `heightSource: "temporal-2023"`, rounded to 0.1 m.
+     Flagged, missing or out-of-range records fall through.
+  5. **Kind fallback**: deterministic hash of the OSM id per kind —
+     commercial 8-14 m, residential 9-16 m, education 10-16 m, religious
+     9-16 m, industrial 6-10 m, other 7-12 m → `heightSource: "fallback"`.
+  With `inferKindsFromLanduse: true`, `other` buildings without a `shop` tag
+  take the kind of the smallest-area containing closed `way["landuse"]` polygon
+  before the height fallback runs (explicit building tags and `shop` win). With
+  `polygonOverhangMaxM` set, non-reference buildings and parks with any
   footprint vertex outside the bounds expanded by that limit are skipped.
   `collider` is the footprint bounding box clipped to the bounds; `footprint`
-  keeps the full ring.
+  keeps the full ring. Optional `storeys`/`archetype`/`heightConfidence` appear
+  only on reference overrides.
+  Reference file schema: an object keyed by OSM id (or an array of entries with
+  `id`) where each entry has `{ id, name, slugs?, heightM, storeys, archetype,
+  confidence, source, notes }`; `heightM` must be a positive finite number and
+  `confidence` must be `high|medium|low`. Invalid entries fail the build.
 - **Roads.** `highway=*` ways mapped to `major` (motorway, trunk, primary,
   secondary, tertiary and `_link` variants), `local` (residential, service,
   living_street, unclassified, road) or `foot` (footway, pedestrian, steps,
@@ -417,9 +462,12 @@ Output: `config.output`, `apps/web/public/maps/sector18.json` for Sector 18
 - `lib/geo.mjs` — WGS84 -> UTM 43N formulas and `makeProjector(origin)`.
 - `lib/overpass.mjs` — reusable Overpass fetch with retry/fallback and snapshot
   writing.
-- `lib/config.mjs` — per-sector config loading, slug/path resolution and
-  validation.
-- `lib/build-map.mjs` — generic snapshot -> `MapData` conversion.
+- `lib/config.mjs` — per-sector config loading, slug/path resolution,
+  validation and reference/temporal input paths.
+- `lib/build-map.mjs` — generic snapshot -> `MapData` conversion and height
+  precedence (reference, OSM height, OSM levels, temporal 2023, fallback).
+- `reference/buildings.json` — curated reference height overrides keyed by OSM
+  id (see `docs/BUILDING_REFERENCES.md`).
 - `sectors/<slug>.json` — per-sector configs (`sector18.json` for Sector 18).
 - `fetch-map.mjs` — generic fetch CLI (`<slug-or-config>`, `--out`, `--dry-run`).
 - `build-map.mjs` — generic build CLI (`<slug-or-config>`) and build report.

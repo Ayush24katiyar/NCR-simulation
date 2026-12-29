@@ -20,13 +20,14 @@ Noida campus and its surroundings (Sector 125, Noida).
 | Routing | routeCount 5, minRouteLengthM 120, laneOffsetM 2, speedMin 6, speedMax 9, strategy `in-bounds`, maxCenterlineM 450, excludeService true |
 | Quality | inferKindsFromLanduse true, polygonOverhangMaxM 30 |
 
-## Counts (payload 47,698 bytes)
+## Counts (payload 48,199 bytes)
 
 **Buildings 55 · Roads 150 · POIs 34 · Parks 6 · Routes 5**
 
 - **Buildings:** kinds `other` 41, `education` 9, `commercial` 2, `residential` 2,
-  `industrial` 1. Height source `fallback` 52, `levels` 3, `height` tag 0;
-  heights 7.1–22.4 m. Landuse inference reclassified one building from `other`
+  `industrial` 1. Height source `temporal-2023` 43, `fallback` 5, `levels` 3,
+  `reference` 4 (Amity E/K/I/J blocks), `height` tag 0; heights 4.5–67.0 m
+  (tallest way/351621624, 67 m temporal-2023). Landuse inference reclassified one building from `other`
   to `residential` (way/351580678).
 - **Roads:** classes `major` 24, `local` 119, `foot` 7. Named ways include
   Noida-Greater Noida Expressway, Amity Road, Bandh Road, Raipur Khadar Main
@@ -57,7 +58,7 @@ lane/buffer), have 0 edge points and stay inside the bounds.
 
 ## Data quality notes
 - Amity University campus dominates the box: 55 buildings, 34 POIs.
-- Heights: 0 `height` tags, 3 `building:levels` tags, 52 fallbacks; `other` is
+- Heights: 0 `height` tags, 3 `building:levels` tags, 43 temporal-2023, 4 Amity reference blocks, 5 fallbacks; `other` is
   41/55 because most campus blocks carry no building kind.
 - Noida-Greater Noida Expressway touches the box and supplies two routes; no
   route points are clamped to bounds (0 vs 26 before the quality upgrade).

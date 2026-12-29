@@ -9,7 +9,8 @@ import { pathToFileURL } from 'node:url';
 
 const BUILDING_KINDS = new Set(['commercial', 'residential', 'education', 'religious', 'industrial', 'other']);
 const ROAD_CLASSES = new Set(['major', 'local', 'foot']);
-const HEIGHT_SOURCES = new Set(['height', 'levels', 'fallback']);
+const HEIGHT_SOURCES = new Set(['height', 'levels', 'temporal-2023', 'reference', 'fallback']);
+const HEIGHT_CONFIDENCES = new Set(['high', 'medium', 'low']);
 const ROAD_KEEP_MARGIN_M = 80;
 const COLLIDER_TOLERANCE = 0.02;
 const EPS = 1e-6;
@@ -269,8 +270,19 @@ export function verifyMapData(map, opts = {}) {
     if (building.heightSource !== undefined && !HEIGHT_SOURCES.has(building.heightSource)) {
       fail(`${label}: unknown heightSource ${JSON.stringify(building.heightSource)}`);
     }
-    if (!isNum(building.height) || building.height < 3 || building.height > 40) {
-      fail(`${label}: height must be finite and in 3..40 m (got ${building.height})`);
+    if (!isNum(building.height) || building.height < 3 || building.height > 350) {
+      fail(`${label}: height must be finite and in 3..350 m (got ${building.height})`);
+    }
+    if (building.storeys !== undefined && (!isNum(building.storeys) || !(building.storeys > 0))) {
+      fail(`${label}: storeys must be a positive finite number when present (got ${building.storeys})`);
+    }
+    if (building.archetype !== undefined && !isNonEmptyString(building.archetype)) {
+      fail(`${label}: archetype must be a non-empty string when present`);
+    }
+    if (building.heightConfidence !== undefined && !HEIGHT_CONFIDENCES.has(building.heightConfidence)) {
+      fail(
+        `${label}: unknown heightConfidence ${JSON.stringify(building.heightConfidence)} (expected high, medium or low)`,
+      );
     }
 
     const footprint = building.footprint;

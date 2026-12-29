@@ -20,15 +20,15 @@ copied byte-for-byte; never refetched. Wrapper `bbox` equals config bbox;
 | Routing | routeCount 5, minRouteLengthM 120, laneOffsetM 2, speedMin 6, speedMax 9, strategy `in-bounds`, maxCenterlineM 450, excludeService `true` |
 | Quality flags | `inferKindsFromLanduse: true`, `polygonOverhangMaxM: 30` |
 
-## Counts (payload 279,055 bytes)
+## Counts (payload 283,276 bytes)
 
 **Buildings 1175 · Roads 201 · POIs 17 · Parks 8 · Routes 5**
 
 - **Buildings:** kinds `residential` 883, `industrial` 223, `commercial` 68,
   `other` 1 (was `other` 1172, `commercial` 3 under legacy flags). Height
-  source `fallback` 1170, `levels` 5, `height` tag 0; heights 6.4–16 m
-  (commercial 6.4–13, industrial 7–10.9, residential 10–16, other 10.2).
-  Kind inferred from containing landuse polygon; heights still fallbacks.
+  source `temporal-2023` 1064, `fallback` 106, `levels` 5, `height` tag 0;
+  heights 3.4–21.5 m (tallest way/352263705, 21.5 m temporal-2023).
+  Kind inferred from containing landuse polygon.
 - **Roads:** classes `local` 161, `major` 31, `foot` 9; widths local 5–7,
   major 8.4–14, foot 2.2; 94 of 983 road points outside bounds (within 80 m).
 - **POIs (17):** unchanged — `fast_food` 3, `stop` 2, `restaurant` 2, plus one
@@ -57,13 +57,13 @@ bounds edges (legacy build had 3 routes with 6 edge points).
 
 ## Data quality notes
 - Sparse attributes persist: 0 `height` tags, 5 `building:levels` tags (2–4);
-  1170/1175 use fallback heights. Kind mix now comes from landuse
+  1064/1175 use temporal-2023 heights, 106 fallback, 5 levels. Kind mix now comes from landuse
   (`inferKindsFromLanduse`), so only 1 building remains `other`.
 - `polygonOverhangMaxM: 30` removed one park (way/71605319); one building
   (way/352268528, ~6.23 m) and one park (way/71605361, ~2.43 m) overhang
   within the 30 m allowance.
 - Spawn equals node/6537285488 (also the `station` POI); 0 building colliders
-  hit when expanded 1.1 m. No `height`/`levels` changes between builds.
+  hit when expanded 1.1 m. Heights now use temporal-2023 where available.
 - Roads and POIs are unchanged (201 / 17); two raw highway ways are still
   skipped by the builder (203 tagged → 201 built). Built offline, no refetch.
 

@@ -9,7 +9,7 @@
     "coordinateRule": "worldPoint = localMapPoint + chunk.worldOffset (x,z)",
     "tileSizeM": 1200,
     "overlapM": 80,
-    "generatedAt": "2026-12-29T13:45:47.215Z",
+    "generatedAt": "2026-12-29T14:18:34.796Z",
     "attribution": "© OpenStreetMap contributors",
     "license": "ODbL 1.0"
   },
@@ -45,7 +45,7 @@
         "maxX": -862.58,
         "maxZ": 1901.01
       },
-      "sizeBytes": 63583,
+      "sizeBytes": 64001,
       "counts": {
         "buildings": 107,
         "roads": 126,
@@ -105,7 +105,7 @@
         "maxX": -848.5,
         "maxZ": 2654.73
       },
-      "sizeBytes": 21007,
+      "sizeBytes": 21204,
       "counts": {
         "buildings": 67,
         "roads": 39,
@@ -159,7 +159,7 @@
         "maxX": -1479.64,
         "maxZ": 2933.66
       },
-      "sizeBytes": 17220,
+      "sizeBytes": 17225,
       "counts": {
         "buildings": 7,
         "roads": 68,
@@ -213,7 +213,7 @@
         "maxX": -1027.59,
         "maxZ": 3499.09
       },
-      "sizeBytes": 25749,
+      "sizeBytes": 25928,
       "counts": {
         "buildings": 51,
         "roads": 67,
@@ -267,7 +267,7 @@
         "maxX": -296.49,
         "maxZ": 2342.54
       },
-      "sizeBytes": 89042,
+      "sizeBytes": 90215,
       "counts": {
         "buildings": 276,
         "roads": 158,
@@ -321,7 +321,7 @@
         "maxX": -2056.68,
         "maxZ": 905.72
       },
-      "sizeBytes": 151636,
+      "sizeBytes": 153428,
       "counts": {
         "buildings": 556,
         "roads": 169,
@@ -375,7 +375,7 @@
         "maxX": 3325.9,
         "maxZ": -1556.78
       },
-      "sizeBytes": 180415,
+      "sizeBytes": 182861,
       "counts": {
         "buildings": 672,
         "roads": 215,
@@ -441,7 +441,7 @@
         "maxX": -730.04,
         "maxZ": 1180.07
       },
-      "sizeBytes": 160057,
+      "sizeBytes": 161759,
       "counts": {
         "buildings": 481,
         "roads": 215,
@@ -501,7 +501,7 @@
         "maxX": 39.9,
         "maxZ": 510.87
       },
-      "sizeBytes": 59186,
+      "sizeBytes": 59648,
       "counts": {
         "buildings": 144,
         "roads": 141,
@@ -555,7 +555,7 @@
         "maxX": 809.75,
         "maxZ": -158.39
       },
-      "sizeBytes": 46701,
+      "sizeBytes": 47113,
       "counts": {
         "buildings": 102,
         "roads": 113,
@@ -609,7 +609,7 @@
         "maxX": 3013.73,
         "maxZ": -2543.43
       },
-      "sizeBytes": 55517,
+      "sizeBytes": 55922,
       "counts": {
         "buildings": 100,
         "roads": 143,
@@ -669,7 +669,7 @@
         "maxX": 1579.4,
         "maxZ": -827.26
       },
-      "sizeBytes": 103850,
+      "sizeBytes": 105068,
       "counts": {
         "buildings": 338,
         "roads": 123,
@@ -723,7 +723,7 @@
         "maxX": 2347.75,
         "maxZ": -1541.26
       },
-      "sizeBytes": 91763,
+      "sizeBytes": 92953,
       "counts": {
         "buildings": 307,
         "roads": 127,
@@ -789,7 +789,7 @@
         "maxX": 3514.06,
         "maxZ": -1974.93
       },
-      "sizeBytes": 29456,
+      "sizeBytes": 29754,
       "counts": {
         "buildings": 79,
         "roads": 78,
@@ -850,7 +850,7 @@
         "maxX": -667.11,
         "maxZ": 4442.03
       },
-      "sizeBytes": 47698,
+      "sizeBytes": 48199,
       "counts": {
         "buildings": 55,
         "roads": 150,
@@ -899,7 +899,7 @@
         "maxX": -2801.6,
         "maxZ": 382.21
       },
-      "sizeBytes": 279055,
+      "sizeBytes": 283276,
       "counts": {
         "buildings": 1175,
         "roads": 201,
@@ -948,9 +948,9 @@
         "maxX": -1508.42,
         "maxZ": 1458.19
       },
-      "sizeBytes": 78362,
+      "sizeBytes": 79833,
       "counts": {
-        "buildings": 172,
+        "buildings": 173,
         "roads": 131,
         "pois": 226,
         "routes": 5,
@@ -1009,7 +1009,7 @@
         "maxX": 3106.56,
         "maxZ": -313.78
       },
-      "sizeBytes": 273865,
+      "sizeBytes": 277476,
       "counts": {
         "buildings": 952,
         "roads": 384,
@@ -1064,7 +1064,7 @@
         "maxX": 3384.22,
         "maxZ": -3559.24
       },
-      "sizeBytes": 188683,
+      "sizeBytes": 190562,
       "counts": {
         "buildings": 418,
         "roads": 358,
@@ -1125,7 +1125,7 @@
         "maxX": 4703.54,
         "maxZ": -3638.97
       },
-      "sizeBytes": 192631,
+      "sizeBytes": 196547,
       "counts": {
         "buildings": 842,
         "roads": 126,
