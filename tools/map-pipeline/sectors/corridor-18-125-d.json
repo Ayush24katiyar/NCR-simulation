@@ -1,0 +1,34 @@
+{
+  "slug": "corridor-18-125-d",
+  "kind": "corridor",
+  "name": "Corridor - Mahamaya Flyover exit -> Amity Road (roundabouts) (18-18-125-d)",
+  "bbox": {
+    "south": 28.5491,
+    "west": 77.322,
+    "north": 28.5542,
+    "east": 77.3335
+  },
+  "origin": {
+    "lat": 28.55165,
+    "lon": 77.32775
+  },
+  "spawn": {
+    "name": "Mahamaya Flyover exit -> Amity Road (roundabouts) (OSRM route anchor point, not a gameplay spawn)",
+    "lat": 28.552236,
+    "lon": 77.328816,
+    "heading": 0
+  },
+  "output": "apps/web/public/maps/corridor-18-125-d.json",
+  "routing": {
+    "routeCount": 5,
+    "minRouteLengthM": 120,
+    "laneOffsetM": 2,
+    "speedMin": 6,
+    "speedMax": 9,
+    "strategy": "in-bounds",
+    "maxCenterlineM": 450,
+    "excludeService": true
+  },
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30
+}

@@ -116,6 +116,8 @@ The full budgets and QA notes are in
 - [docs/sectors/](docs/sectors/) - per-sector notes for the six map datasets
   (`sector18`, `sector15`, `sector52`, `sector62`, `sector63`, `sector125`):
   snapshots, quality settings, counts and known limitations.
+- [docs/CORRIDORS.md](docs/CORRIDORS.md) - the 14 real travel-corridor chunks,
+  the five OSRM travel links and the single-island world manifest.
 - [tools/map-pipeline/README.md](tools/map-pipeline/README.md) - how the
   fetch/build/verify pipeline and the world coordinate manifest work, including
   the global anchor and how to add a sector or corridor chunk.

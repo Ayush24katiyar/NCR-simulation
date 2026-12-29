@@ -1,0 +1,110 @@
+[
+  {
+    "fromSlug": "sector18",
+    "toSlug": "sector15",
+    "via": "Lieutenant Vijyant Thapar Marg",
+    "roadNames": [
+      "Lieutenant Vijyant Thapar Marg"
+    ],
+    "routeSlugChain": [
+      "sector18",
+      "corridor-18-15",
+      "sector15"
+    ],
+    "distanceM": 2117,
+    "source": "OSRM demo routing"
+  },
+  {
+    "fromSlug": "sector18",
+    "toSlug": "sector52",
+    "via": "Lieutenant Vijyant Thapar Marg -> Maharaja Agrasen Marg -> Vishwakarma Road",
+    "roadNames": [
+      "Lieutenant Vijyant Thapar Marg",
+      "Maharaja Agrasen Marg",
+      "Vishwakarma Road"
+    ],
+    "routeSlugChain": [
+      "sector18",
+      "corridor-18-62-a",
+      "corridor-18-62-b",
+      "corridor-18-62-c",
+      "corridor-18-63-d",
+      "corridor-18-63-e",
+      "corridor-18-52-f",
+      "sector52"
+    ],
+    "distanceM": 8441,
+    "source": "OSRM demo routing"
+  },
+  {
+    "fromSlug": "sector18",
+    "toSlug": "sector62",
+    "via": "Lieutenant Vijyant Thapar Marg -> Maharaja Agrasen Marg -> Shaheed Hawaldar Padam Singh Dharma Marg -> Vishwakarma Road",
+    "roadNames": [
+      "Lieutenant Vijyant Thapar Marg",
+      "Maharaja Agrasen Marg",
+      "Shaheed Hawaldar Padam Singh Dharma Marg",
+      "Vishwakarma Road"
+    ],
+    "routeSlugChain": [
+      "sector18",
+      "corridor-18-62-a",
+      "corridor-18-62-b",
+      "corridor-18-62-c",
+      "corridor-18-63-d",
+      "corridor-18-63-e",
+      "corridor-18-52-f",
+      "corridor-18-62-f",
+      "sector62"
+    ],
+    "distanceM": 8713,
+    "source": "OSRM demo routing"
+  },
+  {
+    "fromSlug": "sector18",
+    "toSlug": "sector63",
+    "via": "Lieutenant Vijyant Thapar Marg -> Maharaja Agrasen Marg -> Sector 63 Road -> B Block Road",
+    "roadNames": [
+      "Lieutenant Vijyant Thapar Marg",
+      "Maharaja Agrasen Marg",
+      "Sector 63 Road",
+      "B Block Road"
+    ],
+    "routeSlugChain": [
+      "sector18",
+      "corridor-18-62-a",
+      "corridor-18-62-b",
+      "corridor-18-62-c",
+      "corridor-18-63-d",
+      "corridor-18-63-e",
+      "corridor-18-52-f",
+      "corridor-18-63-f",
+      "sector63"
+    ],
+    "distanceM": 8508,
+    "source": "OSRM demo routing"
+  },
+  {
+    "fromSlug": "sector18",
+    "toSlug": "sector125",
+    "via": "Lieutenant Vijyant Thapar Marg -> Shaheed Captain Shashikant Sharma Marg -> Dadri Road -> Mahamaya Flyover -> Amity Road",
+    "roadNames": [
+      "Lieutenant Vijyant Thapar Marg",
+      "Shaheed Captain Shashikant Sharma Marg",
+      "Dadri Road",
+      "Mahamaya Flyover",
+      "Amity Road"
+    ],
+    "routeSlugChain": [
+      "sector18",
+      "corridor-18-125-a",
+      "corridor-18-125-e",
+      "corridor-18-125-b",
+      "corridor-18-125-c",
+      "corridor-18-125-d",
+      "sector125"
+    ],
+    "distanceM": 6273,
+    "source": "OSRM demo routing"
+  }
+]

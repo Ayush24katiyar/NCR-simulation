@@ -1,0 +1,34 @@
+{
+  "slug": "corridor-18-62-a",
+  "kind": "corridor",
+  "name": "Corridor - Maharaja Agrasen Marg (west end, after Sector 18 east edge) (18-18-62-a)",
+  "bbox": {
+    "south": 28.5699,
+    "west": 77.329,
+    "north": 28.579,
+    "east": 77.337
+  },
+  "origin": {
+    "lat": 28.57445,
+    "lon": 77.333
+  },
+  "spawn": {
+    "name": "Maharaja Agrasen Marg (west end, after Sector 18 east edge) (OSRM route anchor point, not a gameplay spawn)",
+    "lat": 28.574376,
+    "lon": 77.332951,
+    "heading": 0
+  },
+  "output": "apps/web/public/maps/corridor-18-62-a.json",
+  "routing": {
+    "routeCount": 5,
+    "minRouteLengthM": 120,
+    "laneOffsetM": 2,
+    "speedMin": 6,
+    "speedMax": 9,
+    "strategy": "in-bounds",
+    "maxCenterlineM": 450,
+    "excludeService": true
+  },
+  "inferKindsFromLanduse": true,
+  "polygonOverhangMaxM": 30
+}
